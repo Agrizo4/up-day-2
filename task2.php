@@ -1,95 +1,80 @@
 <?php
+class GameCharacter{
+    const MAX_HP = 100, MIN_DAMAGE = 5, MAX_DAMAGE = 25;
+    private $name, $hp, $level, $log = [];
 
-class Product {
-    public $title;
-    public $price;
-
-    public function __construct($title, $price) {
-        $this->title = $title;
-        $this->price = $price;
+    public function __construct($name){
+        $this->name = $name;
+        $this->hp = self::MAX_HP;
+        $this->level = 1;
+        $this->log[] = 'Создание персонажа';
     }
 
-    public function printInfo() {
-        echo "{$this->title} — {$this->price} руб.\n";
-    }
-
-    public function priceWithDiscount($percent) {
-        return $this->price - $this->price * $percent / 100;
-    }
-
-    public function getPrice()
+    public function takeDamage($dmg)
     {
-        return $this->price;
+        if($dmg > $this->hp){
+            $this->hp = 0;
+            $this->log[] = 'Персонаж умер';
+        } else{
+            $this->hp -= $dmg;
+            $this->log[] = 'Персонаж получает урон: '.$dmg;
+        }
+
+
+    }
+
+    public function heal($amount)
+    {
+        if($amount + $this->hp > self::MAX_HP){
+            $this->hp = self::MAX_HP;
+            $this->log[] = 'ХП было повышено до максимума';
+        } else{
+            $this->hp += $amount;
+            $this->log[] = 'Персонаж полечился на: '.$amount;
+        }
+
+    }
+
+    public function levelUp()
+    {
+        $this->level++;
+        $this->log[] = 'Повышение уровня';
+    }
+
+    public function __toString()
+    {
+        return "Герой {$this->name}: HP {$this->hp}/ ".self::MAX_HP.", уровень {$this->level}";
+    }
+
+    public function __call($name, $args)
+    {
+        if(str_starts_with($name, 'attackWith')){
+            $opponents = $args[0];
+            if (!empty($opponents)) {
+                $opp = $opponents[array_rand(array_keys($opponents))];
+            } else {
+                $opp = null;
+            }
+            $randSlash = rand(self::MIN_DAMAGE, self::MAX_DAMAGE);
+            $weapon = substr($name, 10);
+            $this->log[] = "Атака оружием $weapon: урон $randSlash".PHP_EOL;
+        }
+
+        return 'Такой способности нет'.PHP_EOL;
+    }
+
+    public function getLog()
+    {
+        return $this->log;
     }
 }
 
-$phone = new Product("Смартфон", 25000);
-$book = new Product("Учебник по PHP", 900);
-
-class Cart {
-    private $items = [];
-    public static $totalCarts = 0;
-
-    public function __construct()
-    {
-        $this->items = [];
-        self::$totalCarts++;
-    }
-
-    public function addProduct(Product $p)
-    {
-
-        $this->items[] = $p;
-    }
-
-    public function getTotal()
-    {
-        $total = 0;
-        foreach ($this->items as $item) {
-            $total += $item->getPrice();
-        }
-        return "Общая сумма: $total";
-    }
-
-    public function getCount()
-    {
-        $count = count($this->items);
-        return  "Текущее кол-во товаров: $count";
-    }
-
-    public static function getTotalCarts() {
-        return self::$totalCarts;
-    }
-
-    public function printReceipt()
-    {
-        echo 'Текущий чек'.PHP_EOL;
-        $totalSum = 0;
-        $discount = 0;
-        foreach ($this->items as $item) {
-            $item->printInfo();
-            $totalSum += $item->getPrice();
-        }
-
-        if($totalSum > 10000) {
-            $discount = $totalSum * 0.05;
-            $totalSum -= $discount;
-        }
-        echo $this->getCount().PHP_EOL;
-        echo "Cкидка: $discount".PHP_EOL;
-        echo "К оплате: $totalSum".PHP_EOL;
-
-    }
-
-}
-
-$cart = new Cart();
-$cart2 = new Cart();
-$cart->addProduct($phone);
-$cart2->addProduct($phone);
-$cart->addProduct($phone);
-$cart2->addProduct($phone);
-$cart->addProduct($book);
-$cart2->addProduct($book);
-$cart->printReceipt();
-echo "Кол-во созданных корзин:  {$cart->getTotalCarts()}";
+$opponents = ['opp1', 'opp2', 'opp3'];
+$pers = new GameCharacter('Артур');
+$pers->attackWithSword();
+$pers->attackWithGun();
+$pers->attackWithRock();
+$pers->takeDamage(10);
+$pers->levelUp();
+echo $pers->__toString().PHP_EOL;
+print_r($pers->getLog());

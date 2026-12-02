@@ -1,55 +1,43 @@
 <?php
-class Book {
-    public $title;
-    public $author;
-    private $year;
-    private $pages;
+class Fraction {
+    private $numerator;
+    private $denominator;
+    const DEFAULT_DENOMINATOR = 1;
 
-    private function validateYear($y)
+    public function __construct($numerator, $denominator) {
+        $this->numerator = $numerator;
+
+        if($denominator === 0) {
+            $denominator = self::DEFAULT_DENOMINATOR;
+            echo 'На 0 делить нельзя'.PHP_EOL;
+        }
+
+        $this->denominator = $denominator;
+
+    }
+
+    public function __toString()
     {
-        if($y < 1450 || $y > date('Y')) {
-            return 0;
+        return "{$this->numerator}/{$this->denominator}";
+    }
+
+    public function toDecimal()
+    {
+        return round($this->numerator/$this->denominator, 2);
+    }
+
+    public function __get($name)
+    {
+        if($name === 'decimal'){
+            return $this->toDecimal();
         } else{
-            return $y;
+            return 'Нет такого свойсва';
         }
     }
-    public function __construct($title, $author, $year, $pages) {
-        $this->title = $title;
-        $this->author = $author;
-        $this->year = $this->validateYear($year);
-        $this->pages = $pages;
-    }
-
-    public function getInfo() {
-        $info =  "'$this->title', $this->author, $this->year г., $this->pages стр.";
-        if($this->isThick()){
-            $info .= ' — объёмное издание';
-            return $info;
-        }
-        return $info;
-    }
-
-    public function isThick()
-    {
-        return $this->pages > 500;
-    }
-
-    public function getYear()
-    {
-        return $this->year;
-    }
-
-    public function setYear($y)
-    {
-        $this->year = $this->validateYear($y);
-    }
-
 }
 
-$book1 = new Book('Название1', "Автор1", 2000, 501);
-$book2 = new Book('Название2', "Автор2", 1449, 200);
-$book3 = new Book('Название3', "Автор3", 2026, 250);
+$num1 = new Fraction(3, 4);
+$num2 = new Fraction(10, 0);
 
-echo $book1->getInfo() . PHP_EOL;
-echo $book2->getInfo() . PHP_EOL;
-echo $book3->getInfo() . PHP_EOL;
+echo $num1->decimal.PHP_EOL;
+echo $num2->decimal;
