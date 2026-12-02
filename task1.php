@@ -1,43 +1,64 @@
 <?php
-class Fraction {
-    private $numerator;
-    private $denominator;
-    const DEFAULT_DENOMINATOR = 1;
-
-    public function __construct($numerator, $denominator) {
-        $this->numerator = $numerator;
-
-        if($denominator === 0) {
-            $denominator = self::DEFAULT_DENOMINATOR;
-            echo 'На 0 делить нельзя'.PHP_EOL;
-        }
-
-        $this->denominator = $denominator;
-
+abstract class Animal
+{
+    public $name;
+    public function __construct($name)
+    {
+        $this->name = $name;
     }
 
-    public function __toString()
-    {
-        return "{$this->numerator}/{$this->denominator}";
-    }
+    abstract public function makeSound();
 
-    public function toDecimal()
+    public function introduce()
     {
-        return round($this->numerator/$this->denominator, 2);
-    }
-
-    public function __get($name)
-    {
-        if($name === 'decimal'){
-            return $this->toDecimal();
-        } else{
-            return 'Нет такого свойсва';
-        }
+        echo "Меня зовут $this->name, и я говорю: {$this->makeSound()}".PHP_EOL;
     }
 }
 
-$num1 = new Fraction(3, 4);
-$num2 = new Fraction(10, 0);
+interface Pet {
+    public function play();
+}
 
-echo $num1->decimal.PHP_EOL;
-echo $num2->decimal;
+class Dog extends Animal implements Pet {
+    public function makeSound(){
+        return 'Гав';
+    }
+
+    public function play()
+    {
+        return 'Собака играет'.PHP_EOL;
+    }
+
+}
+
+Class Cat extends Animal implements Pet {
+    public function makeSound(){
+        return 'Мяу!';
+    }
+
+    public function play()
+    {
+        return 'Кошка играет'.PHP_EOL;
+    }
+}
+
+Class Cow extends Animal{
+    public function makeSound(){
+        return 'Му-у!';
+    }
+}
+
+$dog = new Dog('Бобик');
+$cat = new Cat('Муська');
+$cow = new Cow('Пятнышко');
+
+
+foreach ([$dog, $cat, $cow] as $animal) {
+    echo $animal->introduce();
+}
+
+foreach ([$dog, $cat, $cow] as $animal) {
+    if($animal instanceof Pet){
+        echo $animal->play();
+    }
+}

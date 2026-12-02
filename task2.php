@@ -1,80 +1,107 @@
 <?php
-class GameCharacter{
-    const MAX_HP = 100, MIN_DAMAGE = 5, MAX_DAMAGE = 25;
-    private $name, $hp, $level, $log = [];
 
-    public function __construct($name){
-        $this->name = $name;
-        $this->hp = self::MAX_HP;
-        $this->level = 1;
-        $this->log[] = 'Создание персонажа';
-    }
+interface Notifiable
+{
+    public function send($message);
 
-    public function takeDamage($dmg)
+    public function getChannel();
+}
+trait Formatter {
+    static public $uppercase = true;
+    public function format($text)
     {
-        if($dmg > $this->hp){
-            $this->hp = 0;
-            $this->log[] = 'Персонаж умер';
-        } else{
-            $this->hp -= $dmg;
-            $this->log[] = 'Персонаж получает урон: '.$dmg;
+        $date = date('Y-m-d H:i:s');
+        if(self::$uppercase) {
+            $text = mb_strtoupper($text);
         }
-
-
-    }
-
-    public function heal($amount)
-    {
-        if($amount + $this->hp > self::MAX_HP){
-            $this->hp = self::MAX_HP;
-            $this->log[] = 'ХП было повышено до максимума';
-        } else{
-            $this->hp += $amount;
-            $this->log[] = 'Персонаж полечился на: '.$amount;
-        }
-
-    }
-
-    public function levelUp()
-    {
-        $this->level++;
-        $this->log[] = 'Повышение уровня';
-    }
-
-    public function __toString()
-    {
-        return "Герой {$this->name}: HP {$this->hp}/ ".self::MAX_HP.", уровень {$this->level}";
-    }
-
-    public function __call($name, $args)
-    {
-        if(str_starts_with($name, 'attackWith')){
-            $opponents = $args[0];
-            if (!empty($opponents)) {
-                $opp = $opponents[array_rand(array_keys($opponents))];
-            } else {
-                $opp = null;
-            }
-            $randSlash = rand(self::MIN_DAMAGE, self::MAX_DAMAGE);
-            $weapon = substr($name, 10);
-            $this->log[] = "Атака оружием $weapon: урон $randSlash".PHP_EOL;
-        }
-
-        return 'Такой способности нет'.PHP_EOL;
-    }
-
-    public function getLog()
-    {
-        return $this->log;
+        return "[$date] $text";
     }
 }
 
-$opponents = ['opp1', 'opp2', 'opp3'];
-$pers = new GameCharacter('Артур');
-$pers->attackWithSword();
-$pers->attackWithGun();
-$pers->attackWithRock();
-$pers->takeDamage(10);
-$pers->levelUp();
-echo $pers->__toString().PHP_EOL;
-print_r($pers->getLog());
+abstract class Notification implements Notifiable{
+    use Formatter;
+
+    protected $recipient;
+    public function __construct($recipient)
+    {
+        $this->recipient = $recipient;
+    }
+
+    public function log($message)
+    {
+        $channel = $this->getChannel();
+        return "{$this->format($message)} | $channel | {$this->recipient}";
+    }
+
+    abstract public function send($message);
+}
+
+class EmailNotification extends Notification
+{
+    public function __construct($recipient)
+    {
+        parent::__construct($recipient);
+    }
+    public function getChannel()
+    {
+        return 'Канал: email';
+    }
+
+    public function send($message){
+        return "Письмо отправлено на: {$this->recipient}";
+    }
+}
+
+class SmsNotification extends Notification
+{
+    public function __construct($recipient)
+    {
+        parent::__construct($recipient);
+    }
+    public function getChannel()
+    {
+        return 'Канал: SMS';
+    }
+
+    public function send($message){
+        return "SMS на номер: {$this->recipient}";
+    }
+}
+
+class PushNotification extends Notification
+{
+    public function __construct($recipient)
+    {
+        parent::__construct($recipient);
+    }
+
+    public function getChannel()
+    {
+        return 'Канал: Push';
+    }
+
+    public function send($message){
+        return "Пуш-уведомление на: {$this->recipient}";
+    }
+}
+
+function notifyAll(array $channels, $message)
+{
+    foreach ($channels as $channel) {
+        $channel->send($message);
+        echo $channel->log($message).PHP_EOL;
+    }
+}
+
+$email = new EmailNotification('example@example.com');
+$sms = new SmsNotification('+79999999999');
+$push = new PushNotification('id_123');
+
+$recipients = [$email, $sms, $push];
+
+notifyAll($recipients, 'Завтра переносится пара по информатике');
+
+Notification::$uppercase = false;
+
+notifyAll($recipients, 'Завтра переносится пара по информатике');
+
