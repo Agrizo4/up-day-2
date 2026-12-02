@@ -30,9 +30,8 @@ class Fraction {
     {
         if($name === 'decimal'){
             return $this->toDecimal();
-        } else{
-            return 'Нет такого свойсва';
         }
+        return this->$name ?? 'Нету такого свойства';
     }
 }
 
