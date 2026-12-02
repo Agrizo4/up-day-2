@@ -71,9 +71,9 @@ class GameCharacter{
 
 $opponents = ['opp1', 'opp2', 'opp3'];
 $pers = new GameCharacter('Артур');
-$pers->attackWithSword();
-$pers->attackWithGun();
-$pers->attackWithRock();
+$pers->attackWithSword($opponents);
+$pers->attackWithGun($opponents);
+$pers->attackWithRock($opponents);
 $pers->takeDamage(10);
 $pers->levelUp();
 echo $pers->__toString().PHP_EOL;
